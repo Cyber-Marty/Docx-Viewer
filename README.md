@@ -15,8 +15,8 @@ A modern, feature-rich document viewer for Microsoft Word (.docx) and OpenDocume
 ## ✨ Features
 
 ### 📄 Document Support
-- **Microsoft Word Documents (.docx)** - Full support with proper formatting
-- **OpenDocument Text (.odt)** - Complete compatibility with LibreOffice/OpenOffice documents
+- **Microsoft Word Documents (.docx)** - Full support with proper formatting and native mathematical formula rendering (OMML)
+- **OpenDocument Text (.odt)** - Complete compatibility with LibreOffice/OpenOffice documents, including mathematical formulas (MathML)
 
 ### 🎨 Modern UI & Experience
 - **VS Code Theme Integration** - Automatically adapts to your VS Code theme (dark/light/high contrast)
@@ -100,6 +100,7 @@ The viewer automatically extracts and displays:
 - Headings (H1-H6) in the outline
 - Formatted text with proper styling  
 - Tables with borders and styling
+- Mathematical formulas (OMML in .docx and MathML in .odt)
 - Images with responsive sizing
 - Lists (numbered and bulleted)
 - Block quotes and code blocks

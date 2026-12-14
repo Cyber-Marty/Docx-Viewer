@@ -236,6 +236,17 @@ body.vscode-dark .docx-document {
   border-left: 4px solid var(--viewer-active);
 }
 
+.docx-document math {
+  font-family: 'Cambria Math', 'STIX Two Math', 'Latin Modern Math', 'Noto Sans Math', math, serif;
+  color: inherit;
+}
+
+.docx-document math[display="block"] {
+  margin: 0.85em 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
 /* Zoom levels */
 .docx-document.zoom-50 { transform: scale(0.5); }
 .docx-document.zoom-75 { transform: scale(0.75); }

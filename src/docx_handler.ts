@@ -1,9 +1,9 @@
-import * as mammoth from 'mammoth';
 import * as vscode from 'vscode';
 import * as fs from 'fs/promises';
 import * as path from 'path';
 import { execFile } from 'child_process';
 import { promisify } from 'util';
+import { convertDocxBufferToHtml } from './math_converter';
 
 const execFileAsync = promisify(execFile);
 
@@ -56,16 +56,15 @@ export class DocxHandler {
                     if (header.startsWith('version https://git-lfs')) {
                         return '<section style="padding: 20px; color: var(--vscode-descriptionForeground); font-style: italic;">Git LFS Pointer File - Original content not available</section>';
                     }
-                } catch (e) {
+                } catch {
                     // Not UTF-8 text, continue with binary processing
                 }
             }
 
-            // Try to convert - let mammoth handle validation
-            console.log('DocxHandler: Converting with mammoth');
-            const result = await mammoth.convertToHtml({ buffer: buffer });
-            console.log('DocxHandler: Conversion successful, HTML length:', result.value?.length || 0);
-            return result.value ?? ''; // The generated HTML
+            console.log('DocxHandler: Converting DOCX');
+            const html = await convertDocxBufferToHtml(buffer);
+            console.log('DocxHandler: Conversion successful, HTML length:', html.length);
+            return html;
         } catch (error) {
             console.error('DocxHandler: Error converting DOCX:', error);
             console.error('DocxHandler: URI was:', uri.toString());
@@ -114,13 +113,18 @@ export class DocxHandler {
             });
 
             return stdout as Buffer;
-        } catch (error: any) {
+        } catch (error: unknown) {
             // If git show fails, it might be a new file - return empty
-            if (error.code === 128 || error.stderr?.includes('does not exist')) {
+            const execError = isExecError(error) ? error : undefined;
+            if (execError?.code === 128 || execError?.stderr?.includes('does not exist')) {
                 console.log('DocxHandler: File does not exist in ref', gitRef, '- treating as new file');
                 return Buffer.alloc(0);
             }
             throw error;
         }
     }
+}
+
+function isExecError(error: unknown): error is { code?: number; stderr?: string | Buffer } {
+    return typeof error === 'object' && error !== null && ('code' in error || 'stderr' in error);
 }

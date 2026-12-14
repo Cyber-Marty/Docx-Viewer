@@ -501,6 +501,17 @@ export class DocumentRenderer {
             background: var(--viewer-hover);
             font-weight: 600;
         }
+
+        .docx-document math {
+            font-family: 'Cambria Math', 'STIX Two Math', 'Latin Modern Math', 'Noto Sans Math', math, serif;
+            color: inherit;
+        }
+
+        .docx-document math[display="block"] {
+            margin: 0.85em 0;
+            overflow-x: auto;
+            overflow-y: hidden;
+        }
         
         .zoom-50 { transform: scale(0.5); }
         .zoom-75 { transform: scale(0.75); }
