@@ -992,6 +992,7 @@ function isBlockContainerParent(parent: Node | null): boolean {
     return name === 'body'
         || name === 'tc'
         || name === 'txbxContent'
+        || name === 'sdtContent'
         || name === 'footnote'
         || name === 'endnote'
         || name === 'hdr'
@@ -1099,6 +1100,10 @@ export async function convertDocxBufferToHtml(buffer: Buffer): Promise<string> {
     const patchedBuffer = await zip.generateAsync({ type: 'nodebuffer' });
     const result = await mammoth.convertToHtml({ buffer: patchedBuffer });
     return replaceFormulaTokens(result.value ?? '', formulaMap);
+}
+
+function hasRenderableMathContent(mathml: MathMlString): boolean {
+    return !/^<math\b[^>]*>\s*<\/math>$/i.test(mathml);
 }
 
 function normalizeOdtObjectPath(rawHref: string): string {
@@ -1265,7 +1270,7 @@ export async function convertOdtFileToHtml(filePath: string): Promise<string> {
             sanitizedMath = sanitizeMathMl(serializer.serializeToString(candidate));
         }
 
-        if (!sanitizedMath) {
+        if (!sanitizedMath || !hasRenderableMathContent(sanitizedMath)) {
             continue;
         }
 

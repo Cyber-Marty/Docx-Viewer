@@ -298,6 +298,7 @@ suite('MathML Converter Test Suite', () => {
                 '<m:oMath><m:r><m:t>x+$$&amp;$1</m:t></m:r></m:oMath>',
                 '<w:r><w:t> literal DOCX_MATH_fake_0_END</w:t></w:r></w:p>',
                 '<w:p><m:oMathPara><m:oMath><m:f><m:num><m:r><m:t>&lt;script&gt;</m:t></m:r></m:num><m:den><m:r><m:t>2</m:t></m:r></m:den></m:f></m:oMath></m:oMathPara></w:p>',
+                '<w:sdt><w:sdtContent><m:oMathPara><m:oMath><m:r><m:t>s=9</m:t></m:r></m:oMath></m:oMathPara></w:sdtContent></w:sdt>',
                 '<w:p><w:r><w:t>See footnote</w:t></w:r><w:r><w:footnoteReference w:id="1"/></w:r></w:p>'
             ].join(''),
             footnotesXml: [
@@ -315,6 +316,7 @@ suite('MathML Converter Test Suite', () => {
         assert.ok(html.includes('<p><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mfrac>'));
         assert.ok(!html.includes('<script>'));
         assert.ok(html.includes('<mo>&lt;</mo><mi>script</mi><mo>&gt;</mo>'));
+        assert.ok(html.includes('<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mi>s</mi><mo>=</mo><mn>9</mn></math>'));
         assert.ok(html.includes('<msup><mi>e</mi><mi>x</mi></msup>'));
     });
 
@@ -384,5 +386,18 @@ suite('MathML Converter Test Suite', () => {
         const bufHtml = await convertOdtBufferToHtml(odtBuf);
         assert.strictEqual(bufHtml, html);
         assert.strictEqual(await convertOdtBufferToHtml(Buffer.alloc(0)), '');
+
+        const nonMathFrameOdt = await buildOdtFile({
+            dir: tempDir,
+            filename: 'chart_frame.odt',
+            contentBodyXml: '<text:p><draw:frame text:anchor-type="as-char"><draw:object xlink:href="./Object 9"/><draw:image xlink:href="Pictures/chart.png"/></draw:frame></text:p>',
+            extraFiles: {
+                'Object 9/content.xml': '<?xml version="1.0" encoding="UTF-8"?><office:document-content><!-- <math -->not math</office:document-content>',
+                'Pictures/chart.png': Buffer.from('PNG_PLACEHOLDER')
+            }
+        });
+        const chartHtml = await convertOdtFileToHtml(nonMathFrameOdt);
+        assert.ok(chartHtml.includes('data:image;base64,'), 'Non-math ODT draw:frame fallback image must remain intact');
+        assert.ok(!chartHtml.includes('<math'), 'Malformed or non-math ODT object must not emit empty <math>');
     });
 });
